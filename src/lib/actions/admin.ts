@@ -286,6 +286,20 @@ export async function getAllGroups() {
   return { data: (data as any[]) ?? [], error: null };
 }
 
+export async function getAdminContributorsPageData() {
+  const [contributorsRes, groupsRes, pendingRes] = await Promise.all([
+    getAllContributors(),
+    getAllGroups(),
+    getAllPendingContributors(),
+  ]);
+
+  return {
+    contributors: contributorsRes.data ?? [],
+    groups: groupsRes.data ?? [],
+    pendingContributors: pendingRes.data ?? [],
+  };
+}
+
 export async function approveContributor(contributorId: string, groupId: string, collectorId: string, startDate?: string) {
   const supabase = await createAdminClient();
   
