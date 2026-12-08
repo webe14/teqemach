@@ -281,7 +281,7 @@ export default function ContributorPaymentClient({
       </Card>
 
       {/* Date Tiles */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 lg:grid-cols-6 gap-3">
+      <div className="grid grid-cols-3 gap-2.5 sm:gap-3">
         {visibleCycles.map((cycle) => {
           const cycleDate = getCycleDate(cycle.cycle_number, groupMeta);
           const dateLabel = cycleDate ? formatShortEC(cycleDate, locale) : "";
@@ -294,7 +294,7 @@ export default function ContributorPaymentClient({
               type="button"
               disabled={isMarking || isPending}
               onClick={() => handleToggleCycle(cycle)}
-              className={`rounded-xl border p-3.5 text-left transition-all flex flex-col justify-between gap-2 ${
+              className={`rounded-xl border px-3 py-3.5 text-left transition-all flex items-center justify-between gap-2 ${
                 cycle.is_marked_paid
                   ? "bg-emerald-500/10 border-emerald-500/40 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/15"
                   : isSelectedBulk
@@ -302,28 +302,20 @@ export default function ContributorPaymentClient({
                   : "bg-card border-border hover:border-primary/40 hover:bg-muted/30"
               }`}
             >
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-bold">#{cycle.cycle_number}</span>
-                {bulkMode && !cycle.is_marked_paid ? (
-                  isSelectedBulk ? (
-                    <CheckSquare className="h-4 w-4 text-primary" />
-                  ) : (
-                    <Square className="h-4 w-4 text-muted-foreground" />
-                  )
-                ) : cycle.is_marked_paid ? (
-                  <CheckCircle2 className="h-4 w-4 text-emerald-600" />
+              <span className="text-xs sm:text-sm font-semibold truncate">
+                {dateLabel || `Day ${cycle.cycle_number}`}
+              </span>
+              {bulkMode && !cycle.is_marked_paid ? (
+                isSelectedBulk ? (
+                  <CheckSquare className="h-4 w-4 shrink-0 text-primary" />
                 ) : (
-                  <Circle className="h-4 w-4 text-muted-foreground/40" />
-                )}
-              </div>
-              <div>
-                <p className="text-xs font-semibold">
-                  {dateLabel || `Day ${cycle.cycle_number}`}
-                </p>
-                <p className="text-[11px] opacity-75">
-                  {cycle.is_marked_paid ? t("paid") : t("unpaid")}
-                </p>
-              </div>
+                  <Square className="h-4 w-4 shrink-0 text-muted-foreground" />
+                )
+              ) : cycle.is_marked_paid ? (
+                <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" />
+              ) : (
+                <Circle className="h-4 w-4 shrink-0 text-muted-foreground/40" />
+              )}
             </button>
           );
         })}
