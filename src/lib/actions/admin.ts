@@ -70,23 +70,33 @@ export async function registerUser(formData: {
 export async function getAdminStats() {
   const supabase = await createAdminClient();
 
-  const [collectorsRes, equbsRes] = await Promise.all([
+  const [contributorsRes, equbsRes] = await Promise.all([
     supabase
       .from("profiles")
       .select("id", { count: "exact", head: true })
-      .eq("role", "admin"),
+      .eq("role", "contributor")
+      .eq("status", "active"),
     supabase.from("equb_groups").select("id, contribution_amount", { count: "exact" }),
   ]);
 
-  const totalCollectors = collectorsRes.count ?? 0;
+  const totalContributors = contributorsRes.count ?? 0;
   const activeEqubs = equbsRes.count ?? 0;
-  const equbs = equbsRes.data ?? [];
-  const totalCapital = (equbs as any[]).reduce(
-    (sum: number, g: any) => sum + (g.contribution_amount ?? 0),
-    0
+  const equbs = (equbsRes.data ?? []) as any[];
+
+  const groupTotals = await Promise.all(
+    equbs.map(async (g) => {
+      const { count } = await supabase
+        .from("contributions")
+        .select("id", { count: "exact", head: true })
+        .eq("group_id", g.id)
+        .eq("is_marked_paid", true);
+      return (count ?? 0) * (g.contribution_amount ?? 0);
+    })
   );
 
-  return { totalCollectors, activeEqubs, totalCapital };
+  const totalCapital = groupTotals.reduce((sum, amt) => sum + amt, 0);
+
+  return { totalContributors, activeEqubs, totalCapital };
 }
 
 export async function getAllProfiles() {

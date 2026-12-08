@@ -96,6 +96,7 @@ export const translations = {
     editContributor: "Edit Contributor",
     deleteContributor: "Delete Contributor",
     deleteContributorConfirm: "Are you sure you want to permanently delete this contributor? All their payment data will be lost.",
+    removeContributorFromGroupConfirm: "Are you sure you want to remove this contributor from this Equb group? Only their payment data for this group will be deleted; their account and other Equb groups will remain intact.",
     contributorUpdated: "Contributor updated successfully!",
     contributorDeleted: "Contributor deleted successfully!",
 
@@ -401,6 +402,7 @@ export const translations = {
     editContributor: "አዋጭ አርም",
     deleteContributor: "አዋጭ ሰርዝ",
     deleteContributorConfirm: "ይህን አዋጭ ለዘለቄታው መሰረዝ ይፈልጋሉ? ሁሉም የክፍያ መረጃ ይጠፋል።",
+    removeContributorFromGroupConfirm: "ይህን አዋጭ ከዚህ እቁብ ቡድን ማስወገድ ይፈልጋሉ? የዚህ ቡድን የክፍያ መረጃ ብቻ ይሰረዛል፤ መለያው እና ሌሎች የእቁብ ቡድኖቹ ግን አይነኩም።",
     contributorUpdated: "አዋጭ በተሳካ ሁኔታ ተዘምኗል!",
     contributorDeleted: "አዋጭ በተሳካ ሁኔታ ተሰርዟል!",
 

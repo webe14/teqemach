@@ -11,6 +11,7 @@ import {
   createContributionCycles,
   updateContributor,
   deleteContributor,
+  removeContributorFromGroup,
   inviteContributor,
   getPendingContributors,
   getAvailableContributors,
@@ -154,11 +155,10 @@ export default function ManageContributorsPage() {
       const profile = await getCurrentProfile();
       if (!profile) return;
       setUserId(profile.id);
-      const [contRes, groupRes, pendingRes, availRes] = await Promise.all([
+      const [contRes, groupRes, pendingRes] = await Promise.all([
         getCollectorContributors(profile.id),
         getCollectorGroups(profile.id),
         getPendingContributors(profile.id),
-        getAvailableContributors(profile.id),
       ]);
       setContributors((contRes.data as Contributor[]) ?? []);
       setGroups(
@@ -166,20 +166,24 @@ export default function ManageContributorsPage() {
           []
       );
       setPendingContributors((pendingRes.data as PendingContributor[]) ?? []);
-      setAvailableContributors((availRes.data as any[]) ?? []);
     })();
   }, []);
 
+  useEffect(() => {
+    if (!addDialogOpen || !userId) return;
+    getAvailableContributors(userId).then((availRes) => {
+      setAvailableContributors((availRes.data as any[]) ?? []);
+    });
+  }, [addDialogOpen, userId]);
+
   async function refreshContributors() {
     if (!userId) return;
-    const [res, pendingRes, availRes] = await Promise.all([
+    const [res, pendingRes] = await Promise.all([
       getCollectorContributors(userId),
       getPendingContributors(userId),
-      getAvailableContributors(userId),
     ]);
     setContributors((res.data as Contributor[]) ?? []);
     setPendingContributors((pendingRes.data as PendingContributor[]) ?? []);
-    setAvailableContributors((availRes.data as any[]) ?? []);
   }
 
   const filtered = useMemo(() => {
@@ -426,7 +430,10 @@ export default function ManageContributorsPage() {
   async function handleDelete() {
     if (!deleteTarget || !userId) return;
     startTransition(async () => {
-      const result = await deleteContributor(deleteTarget.contributor_id);
+      const result = await removeContributorFromGroup(
+        deleteTarget.contributor_id,
+        deleteTarget.group_id
+      );
       if (result.error) return; // silently fail or could show toast
       await refreshContributors();
       setDeleteDialogOpen(false);
@@ -1175,7 +1182,7 @@ export default function ManageContributorsPage() {
               {t("deleteContributor")}
             </DialogTitle>
             <DialogDescription>
-              {t("deleteContributorConfirm")}
+              {t("removeContributorFromGroupConfirm")}
             </DialogDescription>
           </DialogHeader>
 

@@ -15,6 +15,7 @@ import {
   createContributionCycles,
   updateContributor,
   deleteContributor,
+  removeContributorFromGroup,
   inviteContributor,
   getAvailableContributors,
 } from "@/lib/actions/collector";
@@ -166,35 +167,38 @@ export default function ManageContributorsPage() {
   // ── Load data ─────────────────────────────────────────────────────────────
   useEffect(() => {
     (async () => {
-      const profile = await getCurrentProfile();
-      if (!profile) return;
-      setUserId(profile.id);
-      const [contributorsRes, groupsRes, pendingRes, availRes] = await Promise.all([
+      const [profile, contributorsRes, groupsRes, pendingRes] = await Promise.all([
+        getCurrentProfile(),
         getAllContributors(),
         getAllGroups(),
         getAllPendingContributors(),
-        getAvailableContributors(),
       ]);
+      if (!profile) return;
+      setUserId(profile.id);
       setContributors((contributorsRes.data as Contributor[]) ?? []);
       setGroups(
         (groupsRes.data as { id: string; name: string; total_days: number; contribution_amount?: number; frequency?: string; collector_id?: string }[]) ??
           []
       );
       setPendingContributors((pendingRes.data as PendingContributor[]) ?? []);
-      setAvailableContributors((availRes.data as any[]) ?? []);
     })();
   }, []);
 
+  useEffect(() => {
+    if (!addDialogOpen) return;
+    getAvailableContributors().then((availRes) => {
+      setAvailableContributors((availRes.data as any[]) ?? []);
+    });
+  }, [addDialogOpen]);
+
   async function refreshContributors() {
     if (!userId) return;
-    const [res, pendingRes, availRes] = await Promise.all([
+    const [res, pendingRes] = await Promise.all([
       getAllContributors(),
       getAllPendingContributors(),
-      getAvailableContributors(),
     ]);
     setContributors((res.data as Contributor[]) ?? []);
     setPendingContributors((pendingRes.data as PendingContributor[]) ?? []);
-    setAvailableContributors((availRes.data as any[]) ?? []);
   }
 
   const filtered = useMemo(() => {
@@ -545,11 +549,12 @@ export default function ManageContributorsPage() {
     setDeleteError(null);
     startTransition(async () => {
       const targetId = deleteTarget.contributor_id || deleteTarget.contributor?.id;
-      if (!targetId) {
-        setDeleteError("Contributor ID not found");
+      const groupId = deleteTarget.group_id || deleteTarget.group?.id;
+      if (!targetId || !groupId) {
+        setDeleteError("Contributor ID or Group ID not found");
         return;
       }
-      const result = await deleteContributor(targetId);
+      const result = await removeContributorFromGroup(targetId, groupId);
       if (result.error) {
         setDeleteError(result.error);
         return;
@@ -1406,7 +1411,7 @@ export default function ManageContributorsPage() {
               {t("deleteContributor")}
             </DialogTitle>
             <DialogDescription>
-              {t("deleteContributorConfirm")}
+              {t("removeContributorFromGroupConfirm")}
             </DialogDescription>
           </DialogHeader>
 

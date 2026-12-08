@@ -446,6 +446,63 @@ export async function updateContributor(data: {
   return { success: true };
 }
 
+export async function removeContributorFromGroup(
+  contributorId: string,
+  groupId: string
+) {
+  try {
+    if (!contributorId || !groupId) {
+      return { error: "Contributor ID and Group ID are required", success: false };
+    }
+
+    const supabase = await createAdminClient();
+
+    // 1. Delete contributions only for this contributor in this group
+    const { error: contribError } = await supabase
+      .from("contributions")
+      .delete()
+      .eq("contributor_id", contributorId)
+      .eq("group_id", groupId);
+
+    if (contribError) {
+      return { error: contribError.message, success: false };
+    }
+
+    // 2. Delete payment transactions only for this contributor in this group
+    try {
+      await supabase
+        .from("payment_transactions")
+        .delete()
+        .eq("contributor_id", contributorId)
+        .eq("group_id", groupId);
+    } catch {
+      // Non-critical if table doesn't exist
+    }
+
+    // 3. Delete only this group membership
+    const { error: membershipError } = await supabase
+      .from("group_memberships")
+      .delete()
+      .eq("contributor_id", contributorId)
+      .eq("group_id", groupId);
+
+    if (membershipError) {
+      return { error: membershipError.message, success: false };
+    }
+
+    revalidatePath("/dashboard/admin/contributors");
+    revalidatePath("/dashboard/collector/contributors");
+    revalidatePath("/dashboard/collector/groups");
+    revalidatePath("/dashboard/contributor/teqemachs");
+    return { success: true, error: null };
+  } catch (err: any) {
+    return {
+      error: err.message || "Failed to remove contributor from group",
+      success: false,
+    };
+  }
+}
+
 export async function deleteContributor(contributorId: string) {
   try {
     const supabase = await createAdminClient();

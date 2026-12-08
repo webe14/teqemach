@@ -504,7 +504,6 @@ export async function getSession() {
  */
 export const getCurrentProfile = cache(async () => {
   try {
-    const supabase = await createClient();
     let profile: any = null;
 
     // 1. Check custom session FIRST (instant - verified locally from JWT cookie)
@@ -521,6 +520,7 @@ export const getCurrentProfile = cache(async () => {
 
     // 2. Fallback to Supabase Auth if no custom session profile found
     if (!profile) {
+      const supabase = await createClient();
       const {
         data: { user },
       } = await supabase.auth.getUser();
