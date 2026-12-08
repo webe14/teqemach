@@ -207,13 +207,6 @@ export default function AdminContributorsClient({
     });
   }, [contributors, deferredSearch]);
 
-  function handleRowClick(c: Contributor) {
-    const url = c.group_id
-      ? `/dashboard/collector/contributors/${c.contributor_id}?groupId=${c.group_id}`
-      : `/dashboard/collector/contributors/${c.contributor_id}`;
-    router.push(url);
-  }
-
   // ── Add helpers ───────────────────────────────────────────────────────────
   function updateAdd(field: string, value: string) {
     setAddForm((f) => ({ ...f, [field]: value }));
@@ -663,8 +656,7 @@ export default function AdminContributorsClient({
                   {filtered.map((c) => (
                     <tr
                       key={c.id}
-                      onClick={() => handleRowClick(c)}
-                      className="border-b border-border hover:bg-muted/30 transition-colors group cursor-pointer"
+                      className="border-b border-border hover:bg-muted/30 transition-colors group"
                     >
                       <td className="px-4 py-3">
                         <div className="flex items-center gap-3">

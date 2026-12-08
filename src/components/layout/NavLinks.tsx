@@ -28,6 +28,7 @@ export const adminNavItems: NavItem[] = [
   { labelKey: "overview", href: "/dashboard/admin", icon: LayoutDashboard },
   { labelKey: "equbGroups", href: "/dashboard/collector/groups", icon: PlusCircle },
   { labelKey: "manageContributors", href: "/dashboard/admin/contributors", icon: Users },
+  { labelKey: "makePaid", href: "/dashboard/admin/payments", icon: CreditCard },
   { labelKey: "financialReports", href: "/dashboard/admin/reports", icon: BarChart3 },
   { labelKey: "addRule", href: "/dashboard/collector/rules", icon: FileText },
   { labelKey: "managementHub", href: "/dashboard/admin/management", icon: Users },
